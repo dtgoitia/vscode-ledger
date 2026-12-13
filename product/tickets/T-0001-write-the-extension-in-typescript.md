@@ -2,7 +2,7 @@
 id: T-0001
 title: Write the extension in TypeScript
 type: technical
-status: ready
+status: in_progress
 created_at: 2026-12-13T11:46:17+01:00
 related_to: []
 blocks: [F-0003]
