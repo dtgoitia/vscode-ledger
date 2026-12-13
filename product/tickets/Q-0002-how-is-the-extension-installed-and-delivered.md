@@ -2,8 +2,10 @@
 id: Q-0002
 title: How is the extension installed and delivered?
 type: question
-status: idea
+status: done
 created_at: 2026-12-13T19:17:23+01:00
+completed_at: 2026-12-13T19:32:53+01:00
+decision: ADR-0002
 related_to: [F-0003, T-0001, Q-0001]
 blocks: []
 blocked_by: []
