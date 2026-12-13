@@ -25,7 +25,7 @@ Files with the `.ledger` extension are recognised under the language ID `ledger`
 - [ ] F-0002-1: Opening a `.ledger` file sets its language mode to "Ledger" (language ID `ledger`).
 - [ ] F-0002-2: Snippets scoped to `ledger` are offered in `.ledger` files.
 - [ ] F-0002-3: Files with other extensions are not recognised as Ledger, unless the user associates them with `ledger` via `files.associations`.
-- [ ] F-0002-4: Recognising Ledger files starts no extension code and no processes.
+- [ ] F-0002-4: Recognising Ledger files starts no processes. Opening one may activate the extension, which starts no process until a file is saved (F-0003).
 
 ## Open questions
 
@@ -35,3 +35,4 @@ Files with the `.ledger` extension are recognised under the language ID `ledger`
 
 - 2026-12-12: captured from the product vision.
 - 2026-12-12: only `.ledger` is recognised; `.ldg`, `.journal` and `.dat` were considered and left out.
+- 2026-12-13: F-0002-4 reworded: F-0003 added extension code, activated when a Ledger file is opened, so "starts no extension code" no longer held. What stays true: no process runs until a save.
