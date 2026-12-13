@@ -2,8 +2,9 @@
 id: F-0004
 title: Comment toggling and quote pairing
 type: feature
-status: in_progress
+status: done
 created_at: 2026-12-12T21:59:39+01:00
+completed_at: 2026-12-13T23:06:46+01:00
 related_to: []
 blocks: []
 blocked_by: [F-0002]

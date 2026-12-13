@@ -27,7 +27,8 @@
         ],
         "extensions": [
           ".ledger"
-        ]
+        ],
+        "configuration": "./language-configuration.json"
       }
     ],
     "grammars": [
