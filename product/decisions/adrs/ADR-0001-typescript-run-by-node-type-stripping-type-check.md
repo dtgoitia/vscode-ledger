@@ -1,7 +1,7 @@
 ---
 id: ADR-0001
 title: TypeScript run by Node type stripping, type check from Nix-built node_modules
-question:
+question: Q-0001
 created_at: 2026-12-13T11:53:13+01:00
 ---
 

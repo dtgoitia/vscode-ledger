@@ -5,7 +5,7 @@ type: technical
 status: done
 created_at: 2026-12-13T11:46:17+01:00
 completed_at: 2026-12-13T14:38:45+01:00
-related_to: []
+related_to: [Q-0001]
 blocks: [F-0003]
 blocked_by: []
 supersedes: []
