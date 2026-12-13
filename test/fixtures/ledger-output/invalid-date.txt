@@ -1,0 +1,4 @@
+While parsing file "/journals/baddate.ledger", line 1:
+While parsing transaction:
+> 2026/13/45 x
+Error: Invalid date: 2026/13/45

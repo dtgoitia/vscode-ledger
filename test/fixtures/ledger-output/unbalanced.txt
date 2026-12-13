@@ -1,0 +1,10 @@
+While parsing file "/journals/unbalanced.ledger", line 3:
+While balancing transaction from "/journals/unbalanced.ledger", lines 1-3:
+> 2026/01/01 Bad
+>     Assets:Cash   10 EUR
+>     Expenses:Food  5 EUR
+Unbalanced remainder is:
+              15 EUR
+Amount to balance against:
+              15 EUR
+Error: Transaction does not balance

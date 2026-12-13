@@ -163,11 +163,12 @@ export async function assertUnscoped(line: string): Promise<void> {
   }
 }
 
-test("F-0001-8: the manifest still declares no code to run", () => {
+test("F-0001-8: highlighting starts nothing but the extension's save listener", () => {
+  // F-0003 adds extension code, activated by Ledger documents; activating it
+  // starts no process (F-0003-10, test/extension.test.ts).
   const manifest = readManifest();
-  assert.equal(manifest.main, undefined, "no `main` entry point");
   assert.equal(manifest.browser, undefined, "no `browser` entry point");
-  assert.equal(manifest.activationEvents, undefined, "no `activationEvents`");
+  assert.deepEqual(manifest.activationEvents, ["onLanguage:ledger"]);
 });
 
 test("F-0001-8: the grammar is a packaged JSON file", () => {

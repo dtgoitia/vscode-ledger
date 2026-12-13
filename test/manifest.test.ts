@@ -16,11 +16,22 @@ interface Language {
   firstLine?: string;
 }
 
+interface Setting {
+  type?: string;
+  default?: unknown;
+  minimum?: number;
+  description?: string;
+  markdownDescription?: string;
+}
+
 interface Manifest {
   main?: string;
   browser?: string;
   activationEvents?: string[];
-  contributes?: { languages?: Language[] };
+  contributes?: {
+    languages?: Language[];
+    configuration?: { properties?: Record<string, Setting> };
+  };
 }
 
 function readManifest(): Manifest {
@@ -72,9 +83,35 @@ test("F-0002-3: only the .ledger extension is recognised", () => {
   assert.equal(language.firstLine, undefined, "no `firstLine`");
 });
 
-test("F-0002-4: the manifest declares no code to run", () => {
+test("F-0002-4: recognising Ledger files starts nothing but the extension's save listener", () => {
+  // F-0003 adds extension code, activated by Ledger documents; activating it
+  // starts no process (F-0003-10, test/extension.test.ts).
   const manifest = readManifest();
-  assert.equal(manifest.main, undefined, "no `main` entry point");
   assert.equal(manifest.browser, undefined, "no `browser` entry point");
-  assert.equal(manifest.activationEvents, undefined, "no `activationEvents`");
+  assert.deepEqual(manifest.activationEvents, ["onLanguage:ledger"]);
+});
+
+function setting(name: string): Setting {
+  const found = readManifest().contributes?.configuration?.properties?.[name];
+  assert.ok(found, `the \`${name}\` setting is contributed`);
+  return found;
+}
+
+test("F-0003-6: the check's time limit is a setting, 30 s by default", () => {
+  const timeout = setting("ledger.checkTimeoutSeconds");
+  assert.equal(timeout.type, "number");
+  assert.equal(timeout.default, 30);
+  assert.equal(timeout.minimum, 1);
+});
+
+test("F-0003-8: the path to ledger is a setting, found on the PATH by default", () => {
+  const executable = setting("ledger.executablePath");
+  assert.equal(executable.type, "string");
+  assert.equal(executable.default, "ledger", "a bare name, looked up on PATH");
+});
+
+test("F-0003-10: the extension activates only for Ledger documents", () => {
+  const manifest = readManifest();
+  assert.deepEqual(manifest.activationEvents, ["onLanguage:ledger"]);
+  assert.equal(manifest.main, "./dist/extension.cjs");
 });

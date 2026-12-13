@@ -1,0 +1,9 @@
+include sub.ledger
+
+2026/01/01 Unbalanced in main
+    Assets:Cash   10 EUR
+    Expenses:Food  5 EUR
+
+2026/01/02 Fine
+    Assets:Cash   10 EUR
+    Income

@@ -13,6 +13,10 @@
   "categories": [
     "Programming Languages"
   ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onLanguage:ledger"
+  ],
   "contributes": {
     "languages": [
       {
@@ -32,14 +36,34 @@
         "scopeName": "source.ledger",
         "path": "./syntaxes/ledger.tmLanguage.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Ledger",
+      "properties": {
+        "ledger.executablePath": {
+          "type": "string",
+          "default": "ledger",
+          "markdownDescription": "The `ledger` executable that checks journals on save. A bare name is looked up on the `PATH`."
+        },
+        "ledger.checkTimeoutSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 1,
+          "markdownDescription": "How long a check of a saved journal may run, in seconds, before it is stopped."
+        }
+      }
+    }
   },
   "scripts": {
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --external:vscode --outfile=dist/extension.cjs",
+    "vscode:prepublish": "npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "npm run typecheck && node --test"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
+    "@types/vscode": "1.90.0",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1"
