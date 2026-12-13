@@ -4,3 +4,7 @@ flake.nix
 flake.lock
 .direnv/**
 .worktrees/**
+tsconfig.json
+package-lock.json
+scripts/**
+node_modules/**

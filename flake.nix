@@ -20,6 +20,27 @@
         # VSCode's extension host currently runs on Node 22; develop against the same major.
         nodejs = pkgs.nodejs_22;
 
+        # node_modules built from package-lock.json (ADR-0001), so the type
+        # check needs no working-tree node_modules and no network.
+        nodeModules = pkgs.importNpmLock.buildNodeModules {
+          inherit nodejs;
+          npmRoot = pkgs.lib.fileset.toSource {
+            root = ./.;
+            fileset = pkgs.lib.fileset.unions [./package.json ./package-lock.json];
+          };
+        };
+
+        # Type-checks the project in the current directory with the locked
+        # TypeScript and type packages.
+        typecheck = pkgs.writeShellApplication {
+          name = "typecheck";
+          runtimeInputs = [nodejs];
+          text = ''
+            exec ${nodeModules}/node_modules/.bin/tsc -p tsconfig.json \
+              --typeRoots ${nodeModules}/node_modules/@types "$@"
+          '';
+        };
+
         # Every hook below is Nix-provided, so they stay hermetic and also run
         # inside the `nix flake check` sandbox (no node_modules needed).
         pre-commit-check = git-hooks-nix.lib.${system}.run {
@@ -40,6 +61,15 @@
               types_or = ["javascript" "ts" "json" "yaml"];
             };
 
+            # Strict TypeScript type check (T-0001); a type error fails the commit.
+            tsc = {
+              enable = true;
+              name = "tsc";
+              entry = "${typecheck}/bin/typecheck";
+              files = "(\\.(ts|mts|cts)$)|(^tsconfig\\.json$)|(^package(-lock)?\\.json$)";
+              pass_filenames = false;
+            };
+
             check-json.enable = true;
             check-yaml.enable = true;
             check-merge-conflicts.enable = true;
@@ -50,6 +80,8 @@
       in {
         checks.pre-commit-check = pre-commit-check;
 
+        packages.typecheck = typecheck;
+
         devShells.default = pkgs.mkShell {
           name = "vscode-ledger";
 
@@ -57,6 +89,7 @@
             nodejs # node + npm, for TypeScript, the test runner and bundling
             pkgs.vsce # package and publish the extension
             pkgs.ledger # the CLI the extension runs to report journal errors
+            typecheck # the type check the `tsc` git hook runs
           ];
 
           buildInputs = pre-commit-check.enabledPackages;

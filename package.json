@@ -6,6 +6,7 @@
   "publisher": "vscode-ledger",
   "license": "UNLICENSED",
   "private": true,
+  "type": "module",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -27,6 +28,11 @@
     ]
   },
   "scripts": {
-    "test": "node --test"
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && node --test"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "6.0.3"
   }
 }
