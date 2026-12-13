@@ -1,0 +1,6 @@
+product/**
+test/**
+flake.nix
+flake.lock
+.direnv/**
+.worktrees/**

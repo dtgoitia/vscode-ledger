@@ -1,0 +1,32 @@
+{
+  "name": "vscode-ledger",
+  "displayName": "Ledger",
+  "description": "Support for Ledger journals in VS Code.",
+  "version": "0.0.1",
+  "publisher": "vscode-ledger",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "ledger",
+        "aliases": [
+          "Ledger",
+          "ledger"
+        ],
+        "extensions": [
+          ".ledger"
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

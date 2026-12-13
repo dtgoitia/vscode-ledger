@@ -2,7 +2,7 @@
 id: F-0001
 title: Highlight Ledger syntax
 type: feature
-status: ready_but_blocked
+status: ready
 created_at: 2026-12-12T21:51:01+01:00
 related_to: []
 blocks: []

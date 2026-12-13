@@ -2,8 +2,9 @@
 id: F-0002
 title: Recognise Ledger files
 type: feature
-status: in_progress
+status: done
 created_at: 2026-12-12T21:51:30+01:00
+completed_at: 2026-12-13T11:43:06+01:00
 related_to: []
 blocks: [F-0001, F-0003, F-0004]
 blocked_by: []
