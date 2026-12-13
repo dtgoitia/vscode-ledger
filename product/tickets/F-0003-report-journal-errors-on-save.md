@@ -2,7 +2,7 @@
 id: F-0003
 title: Report journal errors on save
 type: feature
-status: ready
+status: in_progress
 created_at: 2026-12-12T21:57:45+01:00
 related_to: []
 blocks: []
