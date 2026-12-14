@@ -5,7 +5,7 @@ type: technical
 status: done
 created_at: 2026-12-13T21:38:46+01:00
 completed_at: 2026-12-14T20:48:49+01:00
-related_to: [B-0001]
+related_to: [B-0001, B-0002]
 blocks: []
 blocked_by: []
 supersedes: []
