@@ -1,11 +1,5 @@
-product/**
-test/**
-flake.nix
-flake.lock
-.direnv/**
-.worktrees/**
-tsconfig.json
-package-lock.json
-scripts/**
-node_modules/**
-src/**
+**
+!package.json
+!dist/extension.cjs
+!language-configuration.json
+!syntaxes/ledger.tmLanguage.json

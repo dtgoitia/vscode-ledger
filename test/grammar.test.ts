@@ -178,15 +178,23 @@ test("F-0001-8: the grammar is a packaged JSON file", () => {
   const file = grammarPath();
   assert.ok(fs.existsSync(file), "the grammar file exists");
   JSON.parse(fs.readFileSync(file, "utf8"));
-  const ignored = fs
+  // .vscodeignore is an allowlist (T-0002): it ignores everything, then
+  // re-includes what the extension needs at runtime, the grammar among it.
+  const patterns = fs
     .readFileSync(path.join(root, ".vscodeignore"), "utf8")
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "" && !line.startsWith("#"));
-  for (const pattern of ignored) {
+  assert.equal(patterns[0], "**", "everything is left out first");
+  const grammarIncluded = patterns.lastIndexOf(
+    "!syntaxes/ledger.tmLanguage.json",
+  );
+  assert.ok(grammarIncluded > 0, "the grammar is re-included");
+  for (const pattern of patterns.slice(grammarIncluded + 1)) {
     assert.ok(
-      !pattern.startsWith("syntaxes") && !pattern.startsWith("**"),
-      `.vscodeignore pattern ${pattern} does not leave out the grammar`,
+      pattern.startsWith("!") ||
+        (!pattern.startsWith("syntaxes") && !pattern.startsWith("**")),
+      `.vscodeignore pattern ${pattern} does not leave out the grammar again`,
     );
   }
 });

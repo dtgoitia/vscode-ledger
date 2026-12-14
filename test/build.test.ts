@@ -52,13 +52,13 @@ test("F-0003-1: the build bundles the extension into the manifest's main", () =>
 });
 
 test("F-0003-1: the package ships the bundle, not the sources", () => {
-  const ignored = fs
+  // .vscodeignore is an allowlist (T-0002): it ignores everything, then
+  // re-includes what the extension needs at runtime.
+  const lines = fs
     .readFileSync(path.join(root, ".vscodeignore"), "utf8")
     .split("\n")
     .map((line) => line.trim());
-  assert.ok(ignored.includes("src/**"), "src/ is left out");
-  assert.ok(
-    !ignored.some((line) => line.startsWith("dist")),
-    "dist/ is shipped",
-  );
+  assert.equal(lines[0], "**", "everything is left out first");
+  assert.ok(lines.includes("!dist/extension.cjs"), "the bundle is shipped");
+  assert.ok(!lines.some((line) => line.startsWith("!src")), "src/ stays out");
 });
