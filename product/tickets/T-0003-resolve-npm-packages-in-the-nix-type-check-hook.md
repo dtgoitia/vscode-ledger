@@ -2,7 +2,7 @@
 id: T-0003
 title: Resolve npm packages in the Nix type-check hook
 type: technical
-status: ready
+status: in_progress
 created_at: 2026-12-13T21:38:46+01:00
 related_to: [B-0001]
 blocks: []
