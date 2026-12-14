@@ -32,12 +32,24 @@
 
         # Type-checks the project in the current directory with the locked
         # TypeScript and type packages.
+        #
+        # --typeRoots only covers @types/* packages. With nodenext resolution,
+        # a package that ships its own types is only found
+        # in a node_modules directory above the importing file. Where the
+        # directory has none (the `nix flake check` sandbox), link the
+        # Nix-built one in for the duration of the check (T-0003).
         typecheck = pkgs.writeShellApplication {
           name = "typecheck";
           runtimeInputs = [nodejs];
           text = ''
-            exec ${nodeModules}/node_modules/.bin/tsc -p tsconfig.json \
-              --typeRoots ${nodeModules}/node_modules/@types "$@"
+            if [ ! -e node_modules ] && [ ! -L node_modules ]; then
+              ln -s ${nodeModules}/node_modules node_modules
+              trap 'rm -f node_modules' EXIT
+            fi
+            status=0
+            ${nodeModules}/node_modules/.bin/tsc -p tsconfig.json \
+              --typeRoots ${nodeModules}/node_modules/@types "$@" || status=$?
+            exit "$status"
           '';
         };
 
