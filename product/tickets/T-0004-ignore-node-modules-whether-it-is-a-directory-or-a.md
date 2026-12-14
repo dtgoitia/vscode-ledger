@@ -2,7 +2,7 @@
 id: T-0004
 title: Ignore node_modules whether it is a directory or a symlink
 type: technical
-status: ready
+status: in_progress
 created_at: 2026-12-14T22:19:00+01:00
 related_to: [B-0002]
 blocks: []
