@@ -2,7 +2,7 @@
 id: T-0002
 title: Install the extension from a local .vsix
 type: technical
-status: ready
+status: in_progress
 created_at: 2026-12-13T19:32:59+01:00
 related_to: [Q-0002, F-0003]
 blocks: []
