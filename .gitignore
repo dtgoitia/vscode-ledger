@@ -4,7 +4,7 @@
 result
 
 # Node / VSCode extension build output
-node_modules/
+node_modules
 out/
 dist/
 *.vsix
