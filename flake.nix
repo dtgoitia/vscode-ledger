@@ -71,11 +71,12 @@
               settings.configuration.MD060 = false; # don't require table pipes to line up across rows
             };
 
-            # Extension sources, package.json, language configuration and the
-            # TextMate grammar. Markdown is left to markdownlint.
+            # Extension sources, package.json, language configuration, the
+            # TextMate grammar and Markdown (it aligns table columns; prose
+            # lines are left unwrapped). markdownlint still lints Markdown.
             prettier = {
               enable = true;
-              types_or = ["javascript" "ts" "json" "yaml"];
+              types_or = ["javascript" "ts" "json" "yaml" "markdown"];
               excludes = [vendoredThemes];
             };
 

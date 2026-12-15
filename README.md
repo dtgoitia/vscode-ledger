@@ -24,10 +24,10 @@ Then reload VS Code (**Developer: Reload Window**) to use the new version.
 
 A transaction's payee is coloured by its status (F-0005). The extension doesn't set colours itself; your colour theme picks them from each payee's scope:
 
-| Payee | Scope |
-|---|---|
-| Cleared (`*`) | `entity.name.tag.payee.cleared.ledger` |
-| Pending (`!`) or uncleared (no marker) | `entity.name.function.payee.ledger` |
+| Payee                                  | Scope                                  |
+| -------------------------------------- | -------------------------------------- |
+| Cleared (`*`)                          | `entity.name.tag.payee.cleared.ledger` |
+| Pending (`!`) or uncleared (no marker) | `entity.name.function.payee.ledger`    |
 
 To choose your own colours, add rules for those scopes to your VS Code `settings.json`:
 
