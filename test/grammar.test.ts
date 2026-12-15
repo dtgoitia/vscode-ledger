@@ -12,7 +12,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import oniguruma from "vscode-oniguruma";
 import textmate from "vscode-textmate";
-import type { IGrammar, StateStack } from "vscode-textmate";
+import type { IGrammar, IRawTheme, StateStack } from "vscode-textmate";
 
 const root = path.join(import.meta.dirname, "..");
 const require = createRequire(import.meta.url);
@@ -225,11 +225,21 @@ const CLEARED = "keyword.operator.status.cleared.ledger";
 const PENDING = "keyword.operator.status.pending.ledger";
 const CODE = "string.other.code.ledger";
 const PAYEE = "entity.name.function.payee.ledger";
+// A cleared transaction's payee (F-0005); pending and uncleared ones get PAYEE.
+const CLEARED_PAYEE = "entity.name.tag.payee.cleared.ledger";
 
 test("F-0001-1: the parts of a transaction's first line have distinct scopes", () => {
   assert.equal(
-    new Set([DATE, EFFECTIVE_DATE, CLEARED, PENDING, CODE, PAYEE]).size,
-    6,
+    new Set([
+      DATE,
+      EFFECTIVE_DATE,
+      CLEARED,
+      PENDING,
+      CODE,
+      PAYEE,
+      CLEARED_PAYEE,
+    ]).size,
+    7,
   );
 });
 
@@ -239,7 +249,7 @@ test("F-0001-1: a cleared transaction with effective date and code", async () =>
   await assertScoped(line, "2024-01-07", EFFECTIVE_DATE);
   await assertScoped(line, "*", CLEARED);
   await assertScoped(line, "(42)", CODE);
-  await assertScoped(line, "Grocer Corner Shop", PAYEE);
+  await assertScoped(line, "Grocer Corner Shop", CLEARED_PAYEE);
 });
 
 test("F-0001-1: a pending transaction", async () => {
@@ -263,13 +273,234 @@ test("F-0001-1: an uncleared transaction, with and without a code", async () => 
 test("F-0001-1: a cleared transaction without effective date or code", async () => {
   await assertScoped("2024.01.05 * Grocer", "2024.01.05", DATE);
   await assertScoped("2024.01.05 * Grocer", "*", CLEARED);
-  await assertScoped("2024.01.05 * Grocer", "Grocer", PAYEE);
+  await assertScoped("2024.01.05 * Grocer", "Grocer", CLEARED_PAYEE);
 });
 
 test("F-0001-4: a comment after a transaction's payee is highlighted", async () => {
   const line = "2024-01-05 * Grocer  ; weekly shop";
-  await assertScoped(line, "Grocer", PAYEE);
+  await assertScoped(line, "Grocer", CLEARED_PAYEE);
   await assertScoped(line, "; weekly shop", COMMENT);
+});
+
+/** The scope lists of the tokens that make up `text` on `line`. */
+async function scopesOf(line: string, text: string): Promise<string[][]> {
+  const start = line.indexOf(text);
+  assert.ok(
+    start >= 0,
+    `${JSON.stringify(text)} is on ${JSON.stringify(line)}`,
+  );
+  const end = start + text.length;
+  const scopes: string[][] = [];
+  let offset = 0;
+  for (const token of await tokenize(line)) {
+    const tokenEnd = offset + token.text.length;
+    if (offset < end && tokenEnd > start) scopes.push(token.scopes);
+    offset = tokenEnd;
+  }
+  return scopes;
+}
+
+const CLEARED_LINES: [string, string][] = [
+  ["2024-01-05 * Grocer", "Grocer"],
+  ["2024-01-05=2024-01-07 * Grocer Corner Shop", "Grocer Corner Shop"],
+  ["2024/01/05 * (42) Grocer Corner Shop", "Grocer Corner Shop"],
+  ["01/05 * Grocer  ; weekly shop", "Grocer"],
+];
+
+const NOT_CLEARED_LINES: [string, string][] = [
+  ["2024-01-05 ! Grocer", "Grocer"],
+  ["2024-01-05 Grocer", "Grocer"],
+  ["2024-01-05=2024-01-07 ! Grocer Corner Shop", "Grocer Corner Shop"],
+  ["2024/01/05 (42) Grocer Corner Shop", "Grocer Corner Shop"],
+  ["01/05 ! Grocer  ; weekly shop", "Grocer"],
+];
+
+test("F-0005-1: a cleared transaction's payee has its own scope", async () => {
+  assert.notEqual(CLEARED_PAYEE, PAYEE);
+  for (const [line, payee] of CLEARED_LINES) {
+    assert.deepEqual(await extents(line, CLEARED_PAYEE), [payee], line);
+    assert.deepEqual(await extents(line, PAYEE), [], line);
+  }
+});
+
+test("F-0005-1: pending and uncleared payees don't have the cleared scope", async () => {
+  for (const [line, payee] of NOT_CLEARED_LINES) {
+    assert.deepEqual(await extents(line, PAYEE), [payee], line);
+    assert.deepEqual(await extents(line, CLEARED_PAYEE), [], line);
+  }
+});
+
+test("F-0005-2: pending and uncleared payees are highlighted the same way", async () => {
+  const pairs: [string, string, string][] = [
+    ["2024-01-05 ! Grocer", "2024-01-05 Grocer", "Grocer"],
+    ["2024-01-05 ! (42) Landlord", "2024-01-05 (42) Landlord", "Landlord"],
+    [
+      "2024-01-05 ! Grocer Corner Shop  ; weekly",
+      "2024-01-05 Grocer Corner Shop  ; weekly",
+      "Grocer Corner Shop",
+    ],
+  ];
+  for (const [pending, uncleared, payee] of pairs) {
+    const scopes = await scopesOf(pending, payee);
+    assert.ok(scopes.length > 0, pending);
+    assert.deepEqual(scopes, await scopesOf(uncleared, payee), pending);
+  }
+});
+
+test("F-0005-4: each part of a cleared or pending first line has its own scope", async () => {
+  const cases: [string, string, string, string][] = [
+    ["2024-01-05=2024-01-07 * (42) Grocer", "*", CLEARED, CLEARED_PAYEE],
+    ["2024-01-05=2024-01-07 ! (42) Grocer", "!", PENDING, PAYEE],
+  ];
+  for (const [line, marker, markerScope, payeeScope] of cases) {
+    const parts: [string, string][] = [
+      ["2024-01-05", DATE],
+      ["2024-01-07", EFFECTIVE_DATE],
+      [marker, markerScope],
+      ["(42)", CODE],
+      ["Grocer", payeeScope],
+    ];
+    for (const [text, scope] of parts) {
+      assert.deepEqual(await extents(line, scope), [text], `${line}: ${text}`);
+    }
+  }
+  assert.equal(
+    new Set([
+      DATE,
+      EFFECTIVE_DATE,
+      CLEARED,
+      PENDING,
+      CODE,
+      PAYEE,
+      CLEARED_PAYEE,
+    ]).size,
+    7,
+  );
+});
+
+const themesDir = path.join(import.meta.dirname, "fixtures", "themes");
+
+/** Parses JSON with comments and trailing commas, as VS Code themes are. */
+function parseJsonc(text: string): unknown {
+  let plain = "";
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]!;
+    if (char === '"') {
+      const start = i;
+      for (i++; text[i] !== '"'; i++) if (text[i] === "\\") i++;
+      plain += text.slice(start, i + 1);
+    } else if (text.startsWith("//", i)) {
+      while (i < text.length && text[i] !== "\n") i++;
+      plain += "\n";
+    } else if (text.startsWith("/*", i)) {
+      i = text.indexOf("*/", i + 2) + 1;
+    } else {
+      plain += char;
+    }
+  }
+  return JSON.parse(plain.replace(/,(\s*[}\]])/g, "$1"));
+}
+
+interface ThemeFile {
+  include?: string;
+  colors?: Record<string, string>;
+  tokenColors?: IRawTheme["settings"];
+}
+
+/**
+ * A theme fixture as vscode-textmate takes it, its `include` chain resolved
+ * the way VS Code does: an included theme's rules come first, and the
+ * editor's foreground is the default colour.
+ */
+function loadTheme(file: string): IRawTheme {
+  const rules: IRawTheme["settings"][] = [];
+  let foreground: string | undefined;
+  let name: string | undefined = file;
+  while (name !== undefined) {
+    const theme = parseJsonc(
+      fs.readFileSync(path.join(themesDir, name), "utf8"),
+    ) as ThemeFile;
+    rules.unshift(theme.tokenColors ?? []);
+    foreground ??= theme.colors?.["editor.foreground"];
+    name = theme.include && path.basename(theme.include);
+  }
+  assert.ok(foreground, `${file} sets editor.foreground`);
+  return {
+    name: file,
+    settings: [{ settings: { foreground } }, ...rules.flat()],
+  };
+}
+
+/**
+ * The colour `themeFile` gives `text` on `line`, resolved by vscode-textmate
+ * from the token's metadata, as VS Code colours TextMate tokens.
+ */
+async function themeForeground(
+  themeFile: string,
+  line: string,
+  text: string,
+): Promise<string> {
+  const file = grammarPath();
+  const registry = new textmate.Registry({
+    onigLib: Promise.resolve({
+      createOnigScanner: (patterns: string[]) =>
+        new oniguruma.OnigScanner(patterns),
+      createOnigString: (value: string) => new oniguruma.OnigString(value),
+    }),
+    loadGrammar: async (scopeName: string) =>
+      scopeName === "source.ledger"
+        ? textmate.parseRawGrammar(fs.readFileSync(file, "utf8"), file)
+        : null,
+  });
+  registry.setTheme(loadTheme(themeFile));
+  await grammar(); // loads the Oniguruma WASM once
+  const loaded = await registry.loadGrammar("source.ledger");
+  assert.ok(loaded, "the source.ledger grammar loads");
+  const start = line.indexOf(text);
+  assert.ok(
+    start >= 0,
+    `${JSON.stringify(text)} is on ${JSON.stringify(line)}`,
+  );
+  const tokens = loaded.tokenizeLine2(line, textmate.INITIAL).tokens;
+  const colours = new Set<string>();
+  for (let i = 0; i < tokens.length; i += 2) {
+    const tokenStart = tokens[i]!;
+    const tokenEnd = i + 2 < tokens.length ? tokens[i + 2]! : line.length;
+    if (tokenStart < start + text.length && tokenEnd > start) {
+      // The foreground colour's index sits in bits 15 to 23 of the metadata.
+      const index = (tokens[i + 1]! & 0xff8000) >>> 15;
+      colours.add(registry.getColorMap()[index]!.toUpperCase());
+    }
+  }
+  assert.equal(colours.size, 1, `${JSON.stringify(text)} has one colour`);
+  return [...colours][0]!;
+}
+
+test("F-0005-3: in the default themes, cleared payees have their own colour", async () => {
+  for (const theme of ["dark_modern.json", "light_modern.json"]) {
+    const cleared = await themeForeground(
+      theme,
+      "2024-01-05 * Grocer",
+      "Grocer",
+    );
+    const pending = await themeForeground(
+      theme,
+      "2024-01-05 ! Grocer",
+      "Grocer",
+    );
+    const uncleared = await themeForeground(
+      theme,
+      "2024-01-05 Grocer",
+      "Grocer",
+    );
+    // The space after the date has no Ledger scope: the editor's foreground.
+    const plain = await themeForeground(theme, "2024-01-05 Grocer", " ");
+    assert.notEqual(cleared, pending, `${theme}: cleared vs pending`);
+    assert.notEqual(cleared, uncleared, `${theme}: cleared vs uncleared`);
+    // Both payees are actually coloured, not left in the editor's foreground.
+    assert.notEqual(cleared, plain, `${theme}: cleared payee is coloured`);
+    assert.notEqual(pending, plain, `${theme}: pending payee is coloured`);
+  }
 });
 
 const ACCOUNT = "entity.name.type.account.ledger";
@@ -281,6 +512,33 @@ test("F-0001-2: a real account on a posting line is highlighted", async () => {
   await assertScoped("  * Assets:Bank  -10 EUR", "Assets:Bank", ACCOUNT);
   await assertScoped("  * Assets:Bank  -10 EUR", "*", CLEARED);
   await assertScoped("  ! Assets:Bank  -10 EUR", "!", PENDING);
+});
+
+test("F-0005-5: a posting's marker doesn't change how its account looks", async () => {
+  for (const account of ["Assets:Bank", "(Budget:Food)", "[Budget:Food]"]) {
+    const unmarked = await scopesOf(`    ${account}  -10 EUR`, account);
+    assert.ok(unmarked.length > 0, account);
+    for (const marker of ["*", "!"]) {
+      const line = `  ${marker} ${account}  -10 EUR`;
+      assert.deepEqual(await scopesOf(line, account), unmarked, line);
+    }
+  }
+});
+
+test("F-0005-5: no posting token has a payee scope", async () => {
+  for (const line of [
+    "    Expenses:Food  10 EUR",
+    "  * Assets:Bank  -10 EUR",
+    "  ! Assets:Bank  -10 EUR  ; pending transfer",
+    "  * (Budget:Food)  -10 EUR",
+    "  ! [Budget:Food]  -10 EUR",
+  ]) {
+    for (const token of await tokenize(line)) {
+      for (const scope of [PAYEE, CLEARED_PAYEE]) {
+        assert.ok(!token.scopes.includes(scope), `${line}: ${token.text}`);
+      }
+    }
+  }
 });
 
 test("F-0001-2: virtual accounts look different from real ones", async () => {

@@ -53,6 +53,11 @@
           '';
         };
 
+        # VS Code's default themes, vendored unchanged as test fixtures (F-0005).
+        # They are JSON with comments and trailing commas, as VS Code ships
+        # them, so the JSON check and the formatter leave them alone.
+        vendoredThemes = "^test/fixtures/themes/";
+
         # Every hook below is Nix-provided, so they stay hermetic and also run
         # inside the `nix flake check` sandbox (no node_modules needed).
         pre-commit-check = git-hooks-nix.lib.${system}.run {
@@ -71,6 +76,7 @@
             prettier = {
               enable = true;
               types_or = ["javascript" "ts" "json" "yaml"];
+              excludes = [vendoredThemes];
             };
 
             # Strict TypeScript type check (T-0001); a type error fails the commit.
@@ -82,7 +88,10 @@
               pass_filenames = false;
             };
 
-            check-json.enable = true;
+            check-json = {
+              enable = true;
+              excludes = [vendoredThemes];
+            };
             check-yaml.enable = true;
             check-merge-conflicts.enable = true;
             end-of-file-fixer.enable = true;

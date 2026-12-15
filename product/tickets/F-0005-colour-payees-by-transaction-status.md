@@ -2,8 +2,9 @@
 id: F-0005
 title: Colour payees by transaction status
 type: feature
-status: in_progress
+status: done
 created_at: 2026-12-15T16:31:35+01:00
+completed_at: 2026-12-15T17:28:22+01:00
 related_to: [F-0001]
 blocks: []
 blocked_by: []

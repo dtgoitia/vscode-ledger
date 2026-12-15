@@ -43,38 +43,71 @@
       }
     },
     "transaction": {
-      "comment": "A transaction's first line: date, effective date, marker, code, payee, comment.",
-      "match": "^(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2})(?:(=)(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}))?(?:\\s+(?:(\\*)|(!)))?(?:\\s+(\\([^)]*\\)))?(?:\\s+([^;\\s](?:[^;]*[^;\\s])?))?\\s*(;.*)?$",
-      "captures": {
-        "1": {
-          "name": "constant.numeric.date.ledger"
-        },
-        "2": {
-          "name": "punctuation.separator.date.ledger"
-        },
-        "3": {
-          "name": "constant.other.date.effective.ledger"
-        },
-        "4": {
-          "name": "keyword.operator.status.cleared.ledger"
-        },
-        "5": {
-          "name": "keyword.operator.status.pending.ledger"
-        },
-        "6": {
-          "name": "string.other.code.ledger"
-        },
-        "7": {
-          "name": "entity.name.function.payee.ledger"
-        },
-        "8": {
-          "patterns": [
-            {
-              "include": "#comment"
+      "comment": "A transaction's first line: date, effective date, marker, code, payee, comment. A cleared transaction's payee has its own scope (F-0005); pending and uncleared payees share one. The cleared rule comes first, so a line with a `*` marker always takes it.",
+      "patterns": [
+        {
+          "comment": "A cleared (`*`) transaction's first line.",
+          "match": "^(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2})(?:(=)(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}))?\\s+(\\*)(?:\\s+(\\([^)]*\\)))?(?:\\s+([^;\\s](?:[^;]*[^;\\s])?))?\\s*(;.*)?$",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.date.ledger"
+            },
+            "2": {
+              "name": "punctuation.separator.date.ledger"
+            },
+            "3": {
+              "name": "constant.other.date.effective.ledger"
+            },
+            "4": {
+              "name": "keyword.operator.status.cleared.ledger"
+            },
+            "5": {
+              "name": "string.other.code.ledger"
+            },
+            "6": {
+              "name": "entity.name.tag.payee.cleared.ledger"
+            },
+            "7": {
+              "patterns": [
+                {
+                  "include": "#comment"
+                }
+              ]
             }
-          ]
+          }
+        },
+        {
+          "comment": "A pending (`!`) or uncleared (no marker) transaction's first line.",
+          "match": "^(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2})(?:(=)(\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}))?(?:\\s+(!))?(?:\\s+(\\([^)]*\\)))?(?:\\s+([^;\\s](?:[^;]*[^;\\s])?))?\\s*(;.*)?$",
+          "captures": {
+            "1": {
+              "name": "constant.numeric.date.ledger"
+            },
+            "2": {
+              "name": "punctuation.separator.date.ledger"
+            },
+            "3": {
+              "name": "constant.other.date.effective.ledger"
+            },
+            "4": {
+              "name": "keyword.operator.status.pending.ledger"
+            },
+            "5": {
+              "name": "string.other.code.ledger"
+            },
+            "6": {
+              "name": "entity.name.function.payee.ledger"
+            },
+            "7": {
+              "patterns": [
+                {
+                  "include": "#comment"
+                }
+              ]
+            }
+          }
         }
-      }
+      ]
     },
     "subdirective": {
       "comment": "An indented sub-directive under `account` or `commodity`: matched so it is never taken for a posting, and given no scope (F-0001-6).",
